@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BADAK Arpeg — Arsip Pegawai BRMP Banten</title>
+  <link rel="icon" href="https://i.ibb.co.com/JW60yYKH/logo-BRMPbantensmall.jpg" type="image/jpeg">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e4620;
+      --primary-dark: #143216;
+      --primary-light: #e8f3ea;
+      --accent: #2e7d32;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --border: #dce5df;
+      --text: #1f2937;
+      --muted: #64748b;
+      --danger: #d93025;
+      --danger-dark: #b3261e;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 39, 20, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============ LAYAR AUTO-LOGIN LOADER ============ */
+    #autoLoginOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(243, 246, 244, 0.96);
+      z-index: 5000;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #d4e4d7;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============ HALAMAN LOGIN ============ */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 390px;
+      padding: 34px 28px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+    }
+
+    .brand-subtitle {
+      margin: 6px 0 22px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 44px 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 70, 32, 0.12);
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle-eye:hover { color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #1f6024; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-dark); }
+
+    .btn-full { width: 100%; }
+
+    .msg-error {
+      color: var(--danger);
+      background: #fdecea;
+      border: 1px solid #f7c7c3;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* ============ DASHBOARD UTAMA ============ */
+    #appShell {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: #fff;
+      padding: 2px;
+      object-fit: contain;
+    }
+
+    .topbar-brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .topbar-brand p {
+      margin: 2px 0 0 0;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.82);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-top {
+      padding: 8px 13px;
+      font-size: 13px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .btn-top:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+
+    .btn-top-logout {
+      background: rgba(217, 48, 37, 0.9);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .btn-top-logout:hover:not(:disabled) { background: var(--danger-dark); }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 22px auto 40px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Kartu Profil Pegawai */
+    .profile-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .profile-meta h2 {
+      margin: 0 0 5px 0;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .profile-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .profile-details strong { color: var(--text); }
+
+    .profile-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    /* Area Upload */
+    .upload-panel {
+      background: var(--surface);
+      border: 1.5px dashed #74b47e;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .upload-panel.dragover {
+      background: #edf8ee;
+      border-color: var(--primary);
+    }
+
+    .upload-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .upload-header h3 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--primary);
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .upload-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .upload-controls input[type="file"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px;
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .status-upload {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Filter Kategori & Pencarian */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .cat-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cat-count {
+      background: rgba(0,0,0,0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    .cat-btn.active .cat-count {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+
+    .search-sort-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 70, 32, 0.1);
+    }
+
+    .sort-select {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Grid Kartu Berkas */
+    #daftarFile {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .file-card:hover {
+      transform: translateY(-2px);
+      border-color: #9dc2a3;
+      box-shadow: 0 6px 16px rgba(30, 70, 32, 0.08);
+    }
+
+    .file-top {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .file-icon.pdf { background: #fdecea; color: #c5221f; border: 1px solid #f5c2bf; }
+    .file-icon.img { background: #e8f0fe; color: #1967d2; border: 1px solid #c5dafc; }
+    .file-icon.other { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .file-info { min-width: 0; flex: 1; }
+
+    .file-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.38;
+      margin-bottom: 6px;
+    }
+
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .badge-cat {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .file-actions .btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ============ MODAL PREVIEW ============ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .modal-content {
+      background: #fff;
+      width: 100%;
+      max-width: 1120px;
+      height: 92vh;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+    }
+
+    .modal-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-modal {
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-modal:hover:not(:disabled) { background: rgba(255,255,255,0.28); }
+    .btn-modal:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-modal-dl { background: #2e7d32; border-color: #81c784; }
+    .btn-modal-dl:hover:not(:disabled) { background: #1b5e20; }
+
+    .btn-modal-close { background: var(--danger); border-color: transparent; }
+    .btn-modal-close:hover { background: var(--danger-dark); }
+
+    .zoom-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .modal-body {
+      flex: 1;
+      background: #474b4f;
+      overflow: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pdf-page-canvas {
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.42);
+      max-width: 100%;
+      height: auto !important;
+      display: block;
+    }
+
+    .img-preview-el {
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.42);
+      border-radius: 4px;
+      transition: width 0.15s;
+    }
+
+    .loading-preview {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 22vh;
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 600px) {
+      .topbar-brand h1 { font-size: 16px; }
+      .profile-banner { padding: 14px 16px; }
+      .modal-content { height: 95vh; }
+      .modal-body { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay Auto-Login dari BADAK Dapeg -->
+  <div id="autoLoginOverlay">
+    <div class="spinner"></div>
+    <strong style="color: var(--primary); font-size: 16px;">Menghubungkan ke BADAK Arpeg...</strong>
+    <span style="color: var(--muted); font-size: 13px; margin-top: 6px;">Memverifikasi akses langsung dari BADAK Dapeg</span>
+  </div>
+
+  <!-- Halaman Login (Muncul jika dibuka langsung tanpa melalui BADAK Dapeg) -->
+  <div class="login-wrapper" id="loginView">
+    <div class="login-card">
+      <img src="https://i.ibb.co.com/JW60yYKH/logo-BRMPbantensmall.jpg" alt="Logo BRMP Banten" class="login-logo">
+      <h1 class="brand-title">BADAK Arpeg</h1>
+      <p class="brand-subtitle">
+        Banten Aplikasi Digital Administrasi Kepegawaian<br>
+        <strong>Arsip Pegawai BRMP Banten</strong>
+      </p>
+
+      <div id="pesanError" class="msg-error"></div>
+
+      <div class="input-group">
+        <input type="password" id="nipInput" placeholder="Masukkan NIP Anda" autocomplete="off" onkeydown="cekEnterLogin(event)" autofocus>
+        <button type="button" class="toggle-eye" onclick="toggleVisibilityNip()" title="Lihat / Sembunyikan NIP" aria-label="Lihat atau sembunyikan NIP">
+          <svg id="iconEyeOpen" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <svg id="iconEyeClosed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" id="btnLogin" class="btn btn-primary btn-full" onclick="prosesLoginManual()">
+        Masuk ke Arsip Pegawai
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Utama BADAK Arpeg -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <img src="https://i.ibb.co.com/JW60yYKH/logo-BRMPbantensmall.jpg" alt="Logo BRMP Banten">
+          <div>
+            <h1>BADAK Arpeg</h1>
+            <p>Arsip Digital Pegawai • BRMP Banten</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="https://flyn.co/badak-dapeg" class="btn btn-top" title="Kembali ke BADAK Dapeg">← BADAK Dapeg</a>
+          <button type="button" class="btn btn-top" id="btnRefresh" onclick="muatUlangDaftarFile()">↻ Muat Ulang</button>
+          <button type="button" class="btn btn-top btn-top-logout" onclick="prosesLogout()">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Profil Pegawai -->
+      <section class="profile-banner">
+        <div class="profile-meta">
+          <h2 id="displayNama">-</h2>
+          <div class="profile-details">
+            <span>NIP: <strong id="displayNip">-</strong></span>
+            <span>Email: <strong id="displayEmail">-</strong></span>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-pill">📁 <span id="totalBerkasCount">0</span> Berkas Tersimpan</div>
+        </div>
+      </section>
+
+      <!-- Panel Upload Berkas -->
+      <section class="upload-panel" id="dropZone">
+        <div class="upload-header">
+          <h3>⬆️ Unggah Berkas Kepegawaian Baru</h3>
+          <span class="upload-hint">Format: <strong>PDF, JPG, PNG</strong> (Maks. 15 MB) • Contoh nama: <em>SK_KP_2025.pdf</em>, <em>Ijazah_S1.pdf</em>, <em>Sertifikat_Diklat.pdf</em></span>
+        </div>
+        <div class="upload-controls">
+          <input type="file" id="fileInput" accept=".pdf,application/pdf,.jpg,.jpeg,.png,image/jpeg,image/png">
+          <button type="button" class="btn btn-success" id="btnUpload" onclick="prosesUpload()">Unggah ke Drive</button>
+        </div>
+        <div id="statusUpload" class="status-upload"></div>
+      </section>
+
+      <!-- Filter Kategori, Pencarian, dan Urutan -->
+      <section class="toolbar">
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="search-sort-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 Cari nama berkas (misal: SK, Ijazah, Sertifikat, KGB)..." oninput="renderDaftarFile()">
+          <select id="sortSelect" class="sort-select" onchange="renderDaftarFile()">
+            <option value="newest">Urutkan: Terbaru</option>
+            <option value="name_asc">Urutkan: Nama (A–Z)</option>
+            <option value="name_desc">Urutkan: Nama (Z–A)</option>
+            <option value="size_desc">Urutkan: Ukuran Terbesar</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Daftar Kartu Berkas -->
+      <section id="daftarFile"></section>
+    </main>
+  </div>
+
+  <!-- Modal Pratinjau Dokumen (PDF & Gambar) -->
+  <div class="modal-overlay" id="modalPreview" onclick="tutupModalJikaKlikLuar(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalFileTitle">Pratinjau Dokumen</div>
+        <div class="modal-controls">
+          <button type="button" class="btn-modal" id="btnZoomOut" onclick="ubahZoom(-0.25)" title="Perkecil" disabled>➖</button>
+          <span class="zoom-label" id="zoomLevelText">125%</span>
+          <button type="button" class="btn-modal" id="btnZoomIn" onclick="ubahZoom(0.25)" title="Perbesar" disabled>➕</button>
+          <button type="button" class="btn-modal btn-modal-dl" id="btnDownloadModal" onclick="unduhBerkasAktif()" disabled>⬇️ Unduh</button>
+          <button type="button" class="btn-modal btn-modal-close" onclick="tutupPreview()">✖ Tutup</button>
+        </div>
+      </div>
+      <div class="modal-body" id="previewContainer">
+        <div class="loading-preview">Memuat dokumen, mohon tunggu...</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <strong>BADAK Arpeg</strong> — Banten Aplikasi Digital Administrasi Kepegawaian (Arsip Pegawai) • BRMP Banten
+  </footer>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // KONFIGURASI WAJIB:
+    // Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda
+    // setelah melakukan Deploy -> Web App (Execute as: Me, Access: Anyone)
+    // =========================================================================
+    var API_URL = "https://script.google.com/macros/s/AKfycbyoI4MLDUEVtWwtmBR0lqadjCnRFdb15xQGKptwQqIspRvhP86HZKCQxf8GpmdbFrVz/exec";
+
+    var SESSION_KEY = "BADAK_ARPEG_SESSION_V1";
+    var MAKS_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    var state = {
+      token: "",
+      profil: null,
+      files: [],
+      kategoriAktif: "Semua"
+    };
+
+    var previewState = {
+      pdfDoc: null,
+      blobUrl: null,
+      bytes: null,
+      mimeType: "",
+      fileName: "",
+      zoom: 1.25,
+      renderSeq: 0
+    };
+
+    // ==================== HELPER UTILITAS ====================
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatUkuran(bytes) {
+      if (!bytes || bytes <= 0) return "0 B";
+      var satuan = ["B", "KB", "MB", "GB"];
+      var idx = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, idx)).toFixed(idx === 0 ? 0 : 1) + " " + satuan[idx];
+    }
+
+    function formatTanggal(ts) {
+      if (!ts) return "-";
+      try {
+        return new Date(ts).toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      } catch (_) {
+        return "-";
+      }
+    }
+
+    function deteksiKategori(namaFile) {
+      var n = String(namaFile || "").toLowerCase();
+      if (/\b(sk|cpns|pns|pppk|pangkat|kp|kgb|jabatan|mutasi|pmk|spmt|spmj)\b/.test(n) || n.includes("sk_") || n.includes("sk ")) {
+        return "SK";
+      }
+      if (/(ijazah|ijasah|transkrip|pendidikan|gelar|s1|s2|s3|d3|d4|sma)/.test(n)) {
+        return "Ijazah & Pendidikan";
+      }
+      if (/(sertifikat|diklat|pelatihan|bimtek|piagam|penghargaan|webinar|seminar|workshop|satyalancana)/.test(n)) {
+        return "Sertifikat & Diklat";
+      }
+      return "Lainnya";
+    }
+
+    function isFilePdf(file) {
+      return (file.mimeType === "application/pdf") || String(file.nama || "").toLowerCase().endsWith(".pdf");
+    }
+
+    function isFileImage(file) {
+      var mime = String(file.mimeType || "").toLowerCase();
+      var nama = String(file.nama || "").toLowerCase();
+      return mime.startsWith("image/") || /\.(jpg|jpeg|png|webp)$/.test(nama);
+    }
+
+    function base64ToUint8Array(base64) {
+      var binary = atob(base64);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function tampilkanErrorLogin(pesan) {
+      var el = document.getElementById("pesanError");
+      if (!pesan) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.style.display = "block";
+        el.textContent = pesan;
+      }
+    }
+
+    // ==================== KOMUNIKASI API GAS ====================
+
+    async function panggilApi(payload) {
+      if (!API_URL || API_URL.includes("TEMPEL_URL_WEB_APP")) {
+        throw new Error("API_URL belum dikonfigurasi pada file index.html.");
+      }
+      var response = await fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error("Server merespons status HTTP " + response.status);
+      }
+      return await response.json();
+    }
+
+    // ==================== LOGIN & AUTO-LOGIN ====================
+
+    function toggleVisibilityNip() {
+      var input = document.getElementById("nipInput");
+      var open = document.getElementById("iconEyeOpen");
+      var closed = document.getElementById("iconEyeClosed");
+      if (input.type === "password") {
+        input.type = "text";
+        open.style.display = "none";
+        closed.style.display = "block";
+      } else {
+        input.type = "password";
+        open.style.display = "block";
+        closed.style.display = "none";
+      }
+      input.focus();
+    }
+
+    function cekEnterLogin(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        prosesLoginManual();
+      }
+    }
+
+    async function prosesLoginManual() {
+      var nip = document.getElementById("nipInput").value.trim();
+      var btn = document.getElementById("btnLogin");
+
+      if (!nip) {
+        tampilkanErrorLogin("Silakan masukkan NIP Anda terlebih dahulu.");
+        return;
+      }
+
+      tampilkanErrorLogin("");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa data...";
+
+      try {
+        var res = await panggilApi({ action: "login", nip: nip, source: "manual" });
+        if (res.sukses) {
+          masukKeDashboard(res.token, res.profil, res.file || []);
+        } else {
+          tampilkanErrorLogin(res.pesan || "Login gagal.");
+        }
+      } catch (err) {
+        tampilkanErrorLogin("Gagal terhubung ke server: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Arsip Pegawai";
+      }
+    }
+
+    async function prosesAutoLoginDapeg(nip) {
+      var overlay = document.getElementById("autoLoginOverlay");
+      overlay.style.display = "flex";
+
+      try {
+        var res = await panggilApi({ action: "login", nip: nip, source: "dapeg" });
+        if (res.sukses) {
+          masukKeDashboard(res.token, res.profil, res.file || []);
+        } else {
+          tampilkanErrorLogin(res.pesan || "Auto-login gagal. Silakan masuk manual dengan NIP.");
+          document.getElementById("loginView").style.display = "flex";
+        }
+      } catch (err) {
+        tampilkanErrorLogin("Gagal terhubung saat auto-login: " + err.message);
+        document.getElementById("loginView").style.display = "flex";
+      } finally {
+        overlay.style.display = "none";
+      }
+    }
+
+    function masukKeDashboard(token, profil, files) {
+      state.token = token;
+      state.profil = profil;
+      state.files = files || [];
+      state.kategoriAktif = "Semua";
+
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: token, profil: profil }));
+      } catch (_) {}
+
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+
+      document.getElementById("displayNama").textContent = profil.nama || "-";
+      document.getElementById("displayNip").textContent = profil.nip || "-";
+      document.getElementById("displayEmail").textContent = profil.email || "-";
+
+      renderKategoriTabs();
+      renderDaftarFile();
+    }
+
+    async function muatUlangDaftarFile() {
+      var btn = document.getElementById("btnRefresh");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      try {
+        var res = await panggilApi({ action: "list", token: state.token });
+        if (res.sukses) {
+          state.files = res.file || [];
+          renderKategoriTabs();
+          renderDaftarFile();
+        } else if (res.kode === "SESSION_EXPIRED") {
+          handleSesiHabis();
+        } else {
+          alert(res.pesan || "Gagal memuat ulang daftar berkas.");
+        }
+      } catch (err) {
+        alert("Gagal memuat ulang: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Muat Ulang";
+      }
+    }
+
+    async function prosesLogout() {
+      var tokenLama = state.token;
+      tutupPreview();
+      state.token = "";
+      state.profil = null;
+      state.files = [];
+
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
+      document.getElementById("nipInput").value = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("fileInput").value = "";
+      document.getElementById("statusUpload").style.display = "none";
+      tampilkanErrorLogin("");
+
+      if (tokenLama) {
+        try { await panggilApi({ action: "logout", token: tokenLama }); } catch (_) {}
+      }
+      document.getElementById("nipInput").focus();
+    }
+
+    function handleSesiHabis() {
+      alert("Sesi Anda telah berakhir demi keamanan. Silakan masuk kembali.");
+      prosesLogout();
+    }
+
+    // ==================== RENDER KATEGORI & FILE ====================
+
+    function renderKategoriTabs() {
+      var kategoriList = ["Semua", "SK", "Ijazah & Pendidikan", "Sertifikat & Diklat", "Lainnya"];
+      var hitung = { "Semua": state.files.length, "SK": 0, "Ijazah & Pendidikan": 0, "Sertifikat & Diklat": 0, "Lainnya": 0 };
+
+      state.files.forEach(function (f) {
+        var kat = deteksiKategori(f.nama);
+        hitung[kat] = (hitung[kat] || 0) + 1;
+      });
+
+      document.getElementById("totalBerkasCount").textContent = state.files.length;
+
+      var container = document.getElementById("categoryTabs");
+      container.innerHTML = kategoriList.map(function (kat) {
+        var activeClass = (state.kategoriAktif === kat) ? " active" : "";
+        return (
+          '<button type="button" class="cat-btn' + activeClass + '" onclick="pilihKategori(\'' + escapeHtml(kat) + '\')">' +
+            escapeHtml(kat) +
+            '<span class="cat-count">' + (hitung[kat] || 0) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+    }
+
+    function pilihKategori(kat) {
+      state.kategoriAktif = kat;
+      renderKategoriTabs();
+      renderDaftarFile();
+    }
+
+    function renderDaftarFile() {
+      var keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      var sortBy = document.getElementById("sortSelect").value;
+      var container = document.getElementById("daftarFile");
+
+      var filtered = state.files.filter(function (f) {
+        var katCocok = (state.kategoriAktif === "Semua") || (deteksiKategori(f.nama) === state.kategoriAktif);
+        var kataCocok = !keyword || String(f.nama || "").toLowerCase().includes(keyword);
+        return katCocok && kataCocok;
+      });
+
+      filtered.sort(function (a, b) {
+        if (sortBy === "name_asc") return String(a.nama).localeCompare(String(b.nama), "id");
+        if (sortBy === "name_desc") return String(b.nama).localeCompare(String(a.nama), "id");
+        if (sortBy === "size_desc") return (b.ukuran || 0) - (a.ukuran || 0);
+        return (b.diubah || 0) - (a.diubah || 0);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">Tidak ada berkas yang sesuai dengan filter atau pencarian Anda.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (file) {
+        var kat = deteksiKategori(file.nama);
+        var pdf = isFilePdf(file);
+        var img = isFileImage(file);
+        var iconClass = pdf ? "pdf" : (img ? "img" : "other");
+        var iconLabel = pdf ? "PDF" : (img ? "IMG" : "FILE");
+        var canPreview = pdf || img;
+
+        return (
+          '<article class="file-card">' +
+            '<div class="file-top">' +
+              '<div class="file-icon ' + iconClass + '">' + iconLabel + '</div>' +
+              '<div class="file-info">' +
+                '<div class="file-title">' + escapeHtml(file.nama) + '</div>' +
+                '<div class="file-meta">' +
+                  '<span class="badge-cat">' + escapeHtml(kat) + '</span>' +
+                  '<span>' + formatUkuran(file.ukuran) + '</span>' +
+                  '<span>• ' + formatTanggal(file.diubah) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="file-actions">' +
+              (canPreview
+                ? '<button type="button" class="btn btn-primary" onclick="bukaPreview(\'' + escapeHtml(file.id) + '\')">👁️ Preview</button>'
+                : '') +
+              '<button type="button" class="btn btn-outline" onclick="unduhLangsung(\'' + escapeHtml(file.id) + '\', this)">⬇️ Unduh</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    // ==================== PREVIEW & UNDUH AMAN ====================
+
+    function setKontrolModal(aktif) {
+      document.getElementById("btnZoomOut").disabled = !aktif;
+      document.getElementById("btnZoomIn").disabled = !aktif;
+      document.getElementById("btnDownloadModal").disabled = !aktif;
+    }
+
+    function perbaruiLabelZoom() {
+      document.getElementById("zoomLevelText").textContent = Math.round(previewState.zoom * 100) + "%";
+      document.getElementById("btnZoomOut").disabled = (previewState.zoom <= 0.5);
+      document.getElementById("btnZoomIn").disabled = (previewState.zoom >= 3.0);
+    }
+
+    async function bukaPreview(fileId) {
+      var fileObj = state.files.find(function (f) { return f.id === fileId; });
+      var namaFile = fileObj ? fileObj.nama : "Dokumen";
+
+      var modal = document.getElementById("modalPreview");
+      var titleEl = document.getElementById("modalFileTitle");
+      var container = document.getElementById("previewContainer");
+
+      bersihkanPreviewState();
+      previewState.fileName = namaFile;
+      previewState.zoom = 1.25;
+      document.getElementById("zoomLevelText").textContent = "125%";
+      setKontrolModal(false);
+
+      titleEl.textContent = "📄 " + namaFile;
+      container.innerHTML = '<div class="loading-preview">Mengambil dokumen aman dari Google Drive...</div>';
+      modal.style.display = "flex";
+
+      try {
+        var res = await panggilApi({ action: "preview", token: state.token, fileId: fileId, mode: "preview" });
+        if (!res.sukses) {
+          if (res.kode === "SESSION_EXPIRED") { tutupPreview(); handleSesiHabis(); return; }
+          container.innerHTML = '<div class="loading-preview" style="color:#ff9e96;">' + escapeHtml(res.pesan) + '</div>';
+          return;
+        }
+
+        previewState.bytes = base64ToUint8Array(res.base64);
+        previewState.mimeType = res.mimeType || "application/pdf";
+        previewState.fileName = res.nama || namaFile;
+
+        if (previewState.mimeType === "application/pdf" || previewState.fileName.toLowerCase().endsWith(".pdf")) {
+          var copyBytes = new Uint8Array(previewState.bytes);
+          var pdf = await pdfjsLib.getDocument({ data: copyBytes }).promise;
+          previewState.pdfDoc = pdf;
+          setKontrolModal(true);
+          perbaruiLabelZoom();
+          renderSemuaHalamanPdf();
+        } else if (previewState.mimeType.startsWith("image/")) {
+          var blob = new Blob([previewState.bytes], { type: previewState.mimeType });
+          previewState.blobUrl = URL.createObjectURL(blob);
+          setKontrolModal(true);
+          perbaruiLabelZoom();
+          renderGambarPreview();
+        } else {
+          setKontrolModal(false);
+          document.getElementById("btnDownloadModal").disabled = false;
+          container.innerHTML = '<div class="loading-preview">Pratinjau tidak tersedia untuk format ini. Silakan klik tombol <strong>Unduh</strong> di atas.</div>';
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="loading-preview" style="color:#ff9e96;">Gagal memuat dokumen: ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    async function renderSemuaHalamanPdf() {
+      if (!previewState.pdfDoc) return;
+      var seq = ++previewState.renderSeq;
+      var container = document.getElementById("previewContainer");
+      container.innerHTML = "";
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (var pageNum = 1; pageNum <= previewState.pdfDoc.numPages; pageNum++) {
+        if (seq !== previewState.renderSeq) return;
+        var page = await previewState.pdfDoc.getPage(pageNum);
+        if (seq !== previewState.renderSeq) return;
+
+        var viewport = page.getViewport({ scale: previewState.zoom });
+        var canvas = document.createElement("canvas");
+        canvas.className = "pdf-page-canvas";
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = Math.floor(viewport.width) + "px";
+        canvas.style.height = Math.floor(viewport.height) + "px";
+        container.appendChild(canvas);
+
+        var ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      }
+    }
+
+    function renderGambarPreview() {
+      if (!previewState.blobUrl) return;
+      var container = document.getElementById("previewContainer");
+      var widthPct = Math.round((previewState.zoom / 1.25) * 85);
+      container.innerHTML =
+        '<img src="' + previewState.blobUrl + '" alt="Pratinjau Berkas" class="img-preview-el" style="width:' + widthPct + '%; max-width:none;">';
+    }
+
+    function ubahZoom(delta) {
+      var baru = Math.round((previewState.zoom + delta) * 100) / 100;
+      if (baru < 0.5 || baru > 3.0) return;
+      previewState.zoom = baru;
+      perbaruiLabelZoom();
+      if (previewState.pdfDoc) {
+        renderSemuaHalamanPdf();
+      } else if (previewState.blobUrl) {
+        renderGambarPreview();
+      }
+    }
+
+    function picuDownloadBytes(bytes, mimeType, fileName) {
+      var blob = new Blob([bytes], { type: mimeType || "application/octet-stream" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fileName || "berkas_pegawai";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    }
+
+    function unduhBerkasAktif() {
+      if (!previewState.bytes) return;
+      picuDownloadBytes(previewState.bytes, previewState.mimeType, previewState.fileName);
+    }
+
+    async function unduhLangsung(fileId, btnEl) {
+      var teksAsli = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "Mengunduh...";
+      try {
+        var res = await panggilApi({ action: "preview", token: state.token, fileId: fileId, mode: "download" });
+        if (!res.sukses) {
+          if (res.kode === "SESSION_EXPIRED") { handleSesiHabis(); return; }
+          alert(res.pesan || "Gagal mengunduh berkas.");
+          return;
+        }
+        var bytes = base64ToUint8Array(res.base64);
+        picuDownloadBytes(bytes, res.mimeType, res.nama);
+      } catch (err) {
+        alert("Gagal mengunduh berkas: " + err.message);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = teksAsli;
+      }
+    }
+
+    function bersihkanPreviewState() {
+      previewState.renderSeq++;
+      if (previewState.blobUrl) {
+        URL.revokeObjectURL(previewState.blobUrl);
+      }
+      previewState.pdfDoc = null;
+      previewState.blobUrl = null;
+      previewState.bytes = null;
+      previewState.mimeType = "";
+      previewState.fileName = "";
+    }
+
+    function tutupPreview() {
+      document.getElementById("modalPreview").style.display = "none";
+      document.getElementById("previewContainer").innerHTML = "";
+      bersihkanPreviewState();
+    }
+
+    function tutupModalJikaKlikLuar(e) {
+      if (e.target.id === "modalPreview") tutupPreview();
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.getElementById("modalPreview").style.display === "flex") {
+        tutupPreview();
+      }
+    });
+
+    // ==================== UPLOAD BERKAS ====================
+
+    function setStatusUpload(pesan, warna) {
+      var el = document.getElementById("statusUpload");
+      if (!pesan) {
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "block";
+      el.style.color = warna || "#1f2937";
+      el.textContent = pesan;
+    }
+
+    function prosesUpload() {
+      var input = document.getElementById("fileInput");
+      var btn = document.getElementById("btnUpload");
+
+      if (!input.files || input.files.length === 0) {
+        setStatusUpload("Silakan pilih berkas PDF, JPG, atau PNG terlebih dahulu.", "#d93025");
+        return;
+      }
+
+      var file = input.files[0];
+      var tipeValid = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
+      if (tipeValid.indexOf(file.type) === -1) {
+        setStatusUpload("Format tidak didukung! Gunakan file PDF, JPG, atau PNG.", "#d93025");
+        input.value = "";
+        return;
+      }
+
+      if (file.size > MAKS_UPLOAD_BYTES) {
+        setStatusUpload("Ukuran berkas terlalu besar (Maksimal 15 MB).", "#d93025");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mengunggah...";
+      setStatusUpload("Sedang mengunggah '" + file.name + "' ke Google Drive...", "#1a73e8");
+
+      var reader = new FileReader();
+      reader.onload = async function (ev) {
+        try {
+          var base64Data = ev.target.result.split(",")[1];
+          var res = await panggilApi({
+            action: "upload",
+            token: state.token,
+            base64Data: base64Data,
+            namaFile: file.name,
+            tipeMime: file.type
+          });
+
+          if (res.sukses) {
+            setStatusUpload("✅ " + res.pesan, "#2e7d32");
+            input.value = "";
+            document.getElementById("searchInput").value = "";
+            state.files = res.file || [];
+            renderKategoriTabs();
+            renderDaftarFile();
+          } else if (res.kode === "SESSION_EXPIRED") {
+            handleSesiHabis();
+          } else {
+            setStatusUpload("❌ " + (res.pesan || "Upload gagal."), "#d93025");
+          }
+        } catch (err) {
+          setStatusUpload("❌ Terjadi kesalahan unggah: " + err.message, "#d93025");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Unggah ke Drive";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Drag & Drop pada kotak upload
+    (function initDragDrop() {
+      var dz = document.getElementById("dropZone");
+      ["dragenter", "dragover"].forEach(function (evName) {
+        dz.addEventListener(evName, function (e) {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (evName) {
+        dz.addEventListener(evName, function (e) {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+        });
+      });
+      dz.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          document.getElementById("fileInput").files = e.dataTransfer.files;
+          setStatusUpload("Berkas siap diunggah: " + e.dataTransfer.files[0].name, "#1e4620");
+        }
+      });
+    })();
+
+    // ==================== INISIALISASI HALAMAN ====================
+
+    (async function initApp() {
+      // 1. Cek parameter ?nip=... dari BADAK Dapeg
+      var params = new URLSearchParams(window.location.search);
+      var nipParam = (params.get("nip") || "").trim();
+
+      if (nipParam) {
+        // Bersihkan ?nip=... dari URL bar agar tidak tertinggal di riwayat browser
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (_) {}
+        await prosesAutoLoginDapeg(nipParam);
+        return;
+      }
+
+      // 2. Cek sesi aktif di sessionStorage (agar refresh halaman tidak perlu login ulang)
+      try {
+        var saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && parsed.token && parsed.profil) {
+            var overlay = document.getElementById("autoLoginOverlay");
+            overlay.style.display = "flex";
+            try {
+              var res = await panggilApi({ action: "list", token: parsed.token });
+              if (res.sukses) {
+                masukKeDashboard(parsed.token, res.profil || parsed.profil, res.file || []);
+                overlay.style.display = "none";
+                return;
+              }
+            } catch (_) {}
+            overlay.style.display = "none";
+            sessionStorage.removeItem(SESSION_KEY);
+          }
+        }
+      } catch (_) {}
+
+      // 3. Jika tidak ada parameter & tidak ada sesi, tampilkan form login standar
+      document.getElementById("loginView").style.display = "flex";
+    })();
+  </script>
+</body>
+</html>
